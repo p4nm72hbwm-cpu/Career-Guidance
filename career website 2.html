@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy AI Career Explorer 🌈</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Comic Sans MS', 'Chalkboard SE', Arial, sans-serif; /* Friendly fonts for kids */
+  background: 
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 100 100'><text x='10' y='40' font-size='25' opacity='0.25'>😊</text><text x='60' y='90' font-size='22' opacity='0.2'>🥳</text><text x='70' y='30' font-size='20' opacity='0.25'>🥰</text><text x='15' y='90' font-size='24' opacity='0.15'>🤩</text></svg>"),
+    linear-gradient(135deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb);
+  background-attachment: fixed;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 95vh;
+}
+
+.container {
+  width: 100%;
+  max-width: 800px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 30px;
+  border-radius: 30px; /* Rounder corners */
+  box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+  border: 5px solid #fff;
+  box-sizing: border-box;
+}
+
+/* Screens Management */
+.screen {
+  display: none;
+}
+.screen.active {
+  display: block;
+}
+
+h1 {
+  text-align: center;
+  color: #ff4d6d;
+  font-size: 36px;
+  text-shadow: 2px 2px 0px #fff, 4px 4px 0px #ffb3c1;
+  margin-top: 5px;
+}
+
+/* Float animation explicitly targeting the survey page title */
+.floating-title {
+  animation: floatUpDown 4s ease-in-out infinite;
+}
+
+.subtitle {
+  text-align: center;
+  color: #666;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+/* ROBOT ANIMATION STYLES */
+.robot-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 30px 0;
+}
+.robot-head {
+  width: 150px;
+  height: 130px;
+  background: #c2e9fb;
+  border: 6px solid #48cae4;
+  border-radius: 30px;
+  position: relative;
+  box-shadow: 0 10px 0 #00b4d8;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  padding: 15px 0;
+  box-sizing: border-box;
+}
+.robot-antenna {
+  width: 12px;
+  height: 25px;
+  background: #00b4d8;
+  position: absolute;
+  top: -30px;
+  left: 69px;
+  border-radius: 5px;
+}
+.robot-antenna::after {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: #ff4d6d;
+  position: absolute;
+  top: -20px;
+  left: -6px;
+  border-radius: 50%;
+  animation: glow 1s infinite alternate;
+}
+.robot-eyes {
+  display: flex;
+  gap: 30px;
+}
+.robot-eye {
+  width: 26px;
+  height: 26px;
+  background: #fff;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: blink 4s infinite;
+}
+.robot-eye::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: #000;
+  border-radius: 50%;
+}
+.robot-mouth {
+  width: 60px;
+  height: 15px;
+  background: #ff4d6d;
+  border-radius: 10px;
+  transition: all 0.1s ease;
+}
+/* Talking animation class triggered via JS */
+.robot-mouth.talking {
+  animation: talk 0.18s infinite alternate cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+.speech-bubble {
+  background: white;
+  border: 3px solid #ff4d6d;
+  border-radius: 20px;
+  padding: 20px;
+  margin-top: 25px;
+  text-align: center;
+  font-size: 19px;
+  color: #333;
+  line-height: 1.6;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  position: relative;
+  min-height: 120px;
+}
+.start-btn {
+  background: #4CAF50;
+  color: white;
+  padding: 15px 40px;
+  font-size: 20px;
+  font-weight: bold;
+  border: none;
+  border-radius: 50px;
+  margin-top: 20px;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #388e3c;
+  transition: all 0.1s;
+}
+.start-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #388e3c;
+}
+
+/* Progress Tracker */
+.progress-container {
+  background: #eee;
+  border-radius: 20px;
+  margin: 20px 0 30px 0;
+  overflow: hidden;
+  border: 2px solid #ddd;
+}
+.progress-bar {
+  width: 0%;
+  height: 20px;
+  background: linear-gradient(45deg, #4CAF50, #8BC34A);
+  transition: width 0.4s ease;
+}
+
+/* Question Cards */
+.question {
+  margin-bottom: 20px;
+  background: #f9f9f9;
+  padding: 15px;
+  border-radius: 15px;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+}
+.question.answered {
+  background: #e8f5e9;
+  border-color: #a5d6a7;
+}
+.question:hover {
+  transform: scale(1.02);
+}
+
+label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 8px;
+  font-size: 16px;
+  color: #333;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 3px solid #ddd;
+  font-size: 15px;
+  cursor: pointer;
+  background: white;
+  transition: border-color 0.3s;
+}
+select:focus {
+  border-color: #ff4d6d;
+  outline: none;
+}
+
+/* Interactive Buttons */
+.buttons {
+  display: flex;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+button {
+  flex: 1;
+  padding: 15px;
+  border: none;
+  border-radius: 15px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  color: white;
+  box-shadow: 0 5px 0px rgba(0,0,0,0.2);
+  transition: all 0.1s ease;
+}
+button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0px rgba(0,0,0,0.2);
+}
+
+.submit {
+  background: #4CAF50;
+}
+.submit:hover { background: #43a047; }
+
+.clear {
+  background: #f44336;
+}
+.clear:hover { background: #e53935; }
+
+/* Dynamic Game Cards for Results */
+.card {
+  margin-top: 20px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  background: white;
+  border: 4px solid #ff4d6d;
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+.card img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+}
+
+.card-content {
+  padding: 20px;
+  text-align: center;
+}
+
+.match {
+  color: #ff4d6d;
+  font-weight: bold;
+  font-size: 24px;
+  background: #fff0f3;
+  display: inline-block;
+  padding: 5px 15px;
+  border-radius: 20px;
+  margin: 10px 0;
+}
+
+/* Thank You Screen Custom Layout */
+.thanks-container {
+  text-align: center;
+  padding: 40px 20px;
+}
+.thanks-emoji {
+  font-size: 80px;
+  margin-bottom: 20px;
+  display: inline-block;
+  animation: popIn 0.6s ease;
+}
+.countdown-box {
+  background: #fff0f3;
+  color: #ff4d6d;
+  font-weight: bold;
+  font-size: 18px;
+  display: inline-block;
+  padding: 10px 25px;
+  border-radius: 50px;
+  margin-top: 25px;
+  border: 2px dashed #ff4d6d;
+}
+
+/* Fun Animations */
+@keyframes glow {
+  from { background: #ff4d6d; box-shadow: 0 0 5px #ff4d6d; }
+  to { background: #ffccd5; box-shadow: 0 0 20px #ff4d6d; }
+}
+@keyframes blink {
+  0%, 45%, 55%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.1); }
+}
+@keyframes talk {
+  0% { height: 12px; border-radius: 10px; transform: scaleX(0.85); }
+  100% { height: 32px; border-radius: 50%; transform: scaleX(1.1); }
+}
+@keyframes popIn {
+  0% { transform: scale(0.7); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes floatUpDown {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div id="welcomeScreen" class="screen active">
+    <h1>🌈 AI Career Explorer 🥰</h1>
+    <div class="robot-container">
+      <div class="robot-head">
+        <div class="robot-antenna"></div>
+        <div class="robot-eyes">
+          <div class="robot-eye"></div>
+          <div class="robot-eye"></div>
+        </div>
+        <div id="robotMouth" class="robot-mouth"></div>
+      </div>
+      
+      <div class="speech-bubble">
+        <strong id="bubbleTitle">Tap below to wake up your AI Guide! 👇</strong>
+        <p id="speechText" style="margin-top:10px; font-weight: bold; font-size: 18px; color:#ff4d6d; min-height: 40px;">
+          "Click the big green button to hear your special welcome message!"
+        </p>
+      </div>
+
+      <button class="start-btn" id="startSpeechBtn" onclick="startJourney()">Wake Up Robot! 🤖🔊</button>
+    </div>
+  </div>
+
+  <div id="surveyScreen" class="screen">
+    <h1 class="floating-title">🌈 AI Career Explorer 🥰</h1>
+    <p class="subtitle">Discover your perfect future career game! 🥳</p>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="question" id="q-subject">
+      <label>1. Favorite Subject 📚✨</label>
+      <select id="subject" onchange="updateProgress()">
+        <option value="">Select a subject! 🤔</option>
+        <option value="math">Math 📐</option>
+        <option value="english">English & Literature 📖</option>
+        <option value="history">History 🏛️</option>
+        <option value="geography">Geography 🌍</option>
+        <option value="science">Science 🔬</option>
+        <option value="law">Law ⚖️</option>
+        <option value="art">Fine Art & Painting 🎨</option>
+        <option value="business">Business & Marketing 📊</option>
+        <option value="computer">Computer Science 💻</option>
+        <option value="cooking">Culinary Arts / Cooking 🍳</option>
+        <option value="music">Music & Theatre 🎭</option>
+      </select>
+    </div>
+
+    <div class="question" id="q-skill">
+      <label>2. Strongest Skill 💪😎</label>
+      <select id="skill" onchange="updateProgress()">
+        <option value="">Select a skill! 🌟</option>
+        <option value="logic">Logical Thinking 🧠</option>
+        <option value="communication">Communication & Charisma 🗣️</option>
+        <option value="creativity">Creativity & Design ✨</option>
+        <option value="leadership">Leadership & Management 👑</option>
+        <option value="analysis">Analysis 🔍</option>
+        <option value="physical">Physical Coordination / Rhythm 💃</option>
+        <option value="taste">Taste & Sensory Precision 👅</option>
+      </select>
+    </div>
+
+    <div class="question" id="q-interest">
+      <label>3. What do you enjoy most? 😊💖</label>
+      <select id="interest" onchange="updateProgress()">
+        <option value="">Select an interest! 😍</option>
+        <option value="coding">Coding & Computers 👨‍💻</option>
+        <option value="helping">Helping People 🤝</option>
+        <option value="design">Drawing & Design 🎨</option>
+        <option value="debate">Debating & Law 🗣️</option>
+        <option value="travel">Exploring World ✈️</option>
+        <option value="research">Research 🧪</option>
+        <option value="flavors">Experimenting with Flavors 🍕</option>
+        <option value="social">Creating Content & Social Media 🤳</option>
+        <option value="performing">Performing for a Crowd 🤩</option>
+      </select>
+    </div>
+
+    <div class="question" id="q-work">
+      <label>4. Preferred Work Style 🧠🏢</label>
+      <select id="work" onchange="updateProgress()">
+        <option value="">Select a style! ⚡</option>
+        <option value="office">Office Work 💼</option>
+        <option value="field">Field Work 🌲</option>
+        <option value="lab">Lab Work 🥼</option>
+        <option value="creative">Creative Studio Work 🎬</option>
+        <option value="court">Court / Debate 🏛️</option>
+        <option value="kitchen">Fast-Paced Kitchen 🔥</option>
+        <option value="stage">Stage / Entertainment Venue 🎸</option>
+        <option value="remote">Remote / Camera-Ready Everywhere ☕</option>
+      </select>
+    </div>
+
+    <div class="question" id="q-activity">
+      <label>5. Best Activity 🎯🎉</label>
+      <select id="activity" onchange="updateProgress()">
+        <option value="">Select an activity! 🚀</option>
+        <option value="math">Solving Math Problems 🧩</option>
+        <option value="writing">Writing Stories 📝</option>
+        <option value="coding">Building Apps 📱</option>
+        <option value="drawing">Drawing or Painting 🖌️</option>
+        <option value="arguing">Debating 🗣️</option>
+        <option value="baking">Baking or Cooking dishes 🧁</option>
+        <option value="dancing">Dancing & Choreography 🕺</option>
+        <option value="singing">Singing & Making Beats 🎵</option>
+        <option value="videos">Filming & Editing Videos 🎬</option>
+      </select>
+    </div>
+
+    <div class="question" id="q-motivation">
+      <label>6. What motivates you most? ⭐🌈</label>
+      <select id="motivation" onchange="updateProgress()">
+        <option value="">Select a motivator! 💎</option>
+        <option value="money">High Salary 💰</option>
+        <option value="help">Helping People ❤️</option>
+        <option value="fame">Fame & Audience Connection 🌟</option>
+        <option value="innovation">Innovation & Tech 🚀</option>
+        <option value="power">Leadership & Influence ⚡</option>
+        <option value="expression">Artistic Self-Expression 🎨</option>
+      </select>
+    </div>
+
+    <div class="question" id="q-subjectType">
+      <label>7. Preferred Subject Type 📖💭</label>
+      <select id="subjectType" onchange="updateProgress()">
+        <option value="">Select a type! 🤔</option>
+        <option value="theory">Theoretical / Conceptual 💡</option>
+        <option value="practical">Hands-On / Practical 🛠️</option>
+        <option value="mixed">Both 🤝</option>
+      </select>
+    </div>
+
+    <div class="question" id="q-tech">
+      <label>8. Do you like technology? 💻🤖</label>
+      <select id="tech" onchange="updateProgress()">
+        <option value="">Select an answer! ⚡</option>
+        <option value="yes">Yes, love it! 😍</option>
+        <option value="no">No, not really 🙅</option>
+        <option value="maybe">Sometimes! 🙂</option>
+      </select>
+    </div>
+
+    <div class="question" id="q-problem">
+      <label>9. How do you solve problems? 🧩✨</label>
+      <select id="problem" onchange="updateProgress()">
+        <option value="">Select your approach! 🛠️</option>
+        <option value="step">Step by Step 📈</option>
+        <option value="creative">Creative Way 🎨</option>
+        <option value="fast">Quick Thinking under Pressure 🔥</option>
+      </select>
+    </div>
+
+    <div class="question" id="q-team">
+      <label>10. Team or Solo? 🤝🧍</label>
+      <select id="team" onchange="updateProgress()">
+        <option value="">Select your preference! 🙌</option>
+        <option value="team">Team Work 🤗</option>
+        <option value="solo">Solo Work 😎</option>
+        <option value="both">Both work for me! 🙂</option>
+      </select>
+    </div>
+
+    <div class="buttons">
+      <button class="submit" onclick="analyze()">Submit & See Matches! 🚀🥳</button>
+      <button class="clear" onclick="clearAll()">Reset Questionnaire ❌🙃</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <div id="thanksScreen" class="screen">
+    <div class="thanks-container">
+      <span class="thanks-emoji">💖🌟🚀</span>
+      <h1>Thank You For Playing!</h1>
+      <p class="subtitle" style="font-size: 22px; margin-top: 15px;">You did a wonderful job exploring your dreams today! 🛸✨</p>
+      <div class="countdown-box">
+        🤖 Going back to home screen in <span id="countdownTimer">10</span> seconds...
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let ids = ["subject","skill","interest","work","activity","motivation","subjectType","tech","problem","team"];
+
+// Shortened Script
+const fullWelcomeScript = "Welcome! We're excited to have you here. Answer a few fun questions about your interests, and at the end, you'll discover careers that may be a great match for you, such as a doctor, teacher, engineer, or more! There are no right or wrong answers—just be yourself and have fun. Let's get started!";
+
+// Dynamic word-by-word text animation
+function runSpeechTextDisplay() {
+  let textContainer = document.getElementById("speechText");
+  let words = fullWelcomeScript.split(" ");
+  textContainer.innerText = "";
+  let i = 0;
+  
+  let interval = setInterval(() => {
+    if (i < words.length) {
+      textContainer.innerText += (i === 0 ? "" : " ") + words[i];
+      i++;
+    } else {
+      clearInterval(interval);
+    }
+  }, 145); 
+  return interval;
+}
+
+// Handle Robot Speech & Interface Animations
+function startJourney() {
+  window.speechSynthesis.cancel(); // Reset any lingering speech engines
+  
+  document.getElementById("startSpeechBtn").disabled = true;
+  document.getElementById("startSpeechBtn").innerText = "Robot is speaking... 💬🎧";
+  document.getElementById("bubbleTitle").innerText = "Listen closely! 🤖✨";
+  
+  let mouth = document.getElementById("robotMouth");
+  let textTimer = runSpeechTextDisplay();
+
+  let utterance = new SpeechSynthesisUtterance(fullWelcomeScript);
+  let voices = window.speechSynthesis.getVoices();
+  
+  // Search for high quality premium/natural vocal profiles
+  let naturalVoice = voices.find(v => v.name.includes("Natural") && v.lang.startsWith("en")) || 
+                     voices.find(v => v.name.includes("Google") && v.lang.startsWith("en")) ||
+                     voices.find(v => v.name.includes("Premium") && v.lang.startsWith("en")) ||
+                     voices.find(v => v.lang.startsWith("en"));
+                     
+  if (naturalVoice) utterance.voice = naturalVoice;
+
+  utterance.pitch = 1.25; 
+  utterance.rate = 0.98;
+
+  utterance.onstart = function() {
+    mouth.classList.add("talking");
+  };
+
+  utterance.onend = function() {
+    clearInterval(textTimer);
+    mouth.classList.remove("talking");
+    document.getElementById("welcomeScreen").classList.remove("active");
+    document.getElementById("surveyScreen").classList.add("active");
+  };
+
+  utterance.onerror = function() {
+    clearInterval(textTimer);
+    mouth.classList.remove("talking");
+    document.getElementById("welcomeScreen").classList.remove("active");
+    document.getElementById("surveyScreen").classList.add("active");
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+// Playful sound synthesizers for kid interactions
+function playSound(type) {
+  let ctx = new (window.AudioContext || window.webkitAudioContext)();
+  
+  if(type === 'pop') {
+    let osc = ctx.createOscillator();
+    let gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.setValueAtTime(400, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.1);
+    osc.start(); osc.stop(ctx.currentTime + 0.1);
+  } 
+  else if (type === 'yay') {
+    let now = ctx.currentTime;
+    
+    // Create an enthusiastic group texture using 3 harmonizing voices that slide up quickly
+    let frequencies = [320, 392, 523]; // C-Major triad base for a bright, happy chorus sound
+    
+    frequencies.forEach((baseFreq, index) => {
+      let osc = ctx.createOscillator();
+      let gainNode = ctx.createGain();
+      
+      // Layer sawtooth and triangle nodes to copy the rich tone of vocal cords
+      osc.type = index % 2 === 0 ? 'sawtooth' : 'triangle';
+      
+      // The iconic "Y-A-Y" pitch curve: sweeps upward immediately, holds, then falls slightly at the end
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.6, now + 0.12); 
+      osc.frequency.setValueAtTime(baseFreq * 1.6, now + 0.45);
+      osc.frequency.linearRampToValueAtTime(baseFreq * 1.3, now + 0.65);
+      
+      // A Bandpass filter shapes raw acoustic pulses into a convincing vowel form
+      let vocalFilter = ctx.createBiquadFilter();
+      vocalFilter.type = 'bandpass';
+      vocalFilter.frequency.setValueAtTime(1200 + (index * 100), now);
+      vocalFilter.frequency.linearRampToValueAtTime(1600, now + 0.4);
+      vocalFilter.Q.setValueAtTime(4, now);
+      
+      // Dynamic Volume Envelope: Sharp cheer attack followed by a trailing ring out
+      gainNode.gain.setValueAtTime(0, now);
+      gainNode.gain.linearRampToValueAtTime(0.25, now + 0.05);
+      gainNode.gain.setValueAtTime(0.25, now + 0.45);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+      
+      // Route nodes to context pipeline output
+      osc.connect(gainNode);
+      gainNode.connect(vocalFilter);
+      vocalFilter.connect(ctx.destination);
+      
+      osc.start(now);
+      osc.stop(now + 0.7);
+    });
+  }
+}
+
+// Track Progress and Color-code Answered Items
+function updateProgress() {
+  let answered = 0;
+  ids.forEach(id => {
+    let el = document.getElementById(id);
+    let parent = document.getElementById("q-" + id);
+    if(el.value !== "") {
+      answered++;
+      parent.classList.add("answered");
+    } else {
+      parent.classList.remove("answered");
+    }
+  });
+  
+  document.getElementById("progressBar").style.width = (answered * 10) + "%";
+  if(answered > 0) playSound('pop');
+}
+
+function analyze(){
+  for(let id of ids){
+    if(document.getElementById(id).value===""){
+      alert("Oops! Please answer all the fun questions first! 😊");
+      return;
+    }
+  }
+
+  // Trigger Celebration Confetti!
+  confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+  playSound('yay'); // Plays the awesome "YAYYY!" cheer!
+
+  let score={
+    "Software Engineer":0, "Lawyer":0, "Doctor":0, "Teacher":0, "Geographer":0,
+    "Historian":0, "Graphic Designer":0, "Business Manager":0, "Scientist":0,
+    "Chef":0, "Digital Influencer":0, "Professional Dancer":0, "Singer / Musician":0, "Fine Artist":0
+  };
+
+  let subject=document.getElementById("subject").value;
+  let skill=document.getElementById("skill").value;
+  let interest=document.getElementById("interest").value;
+  let work=document.getElementById("work").value;
+  let activity=document.getElementById("activity").value;
+  let motivation=document.getElementById("motivation").value;
+  let subjectType=document.getElementById("subjectType").value;
+  let tech=document.getElementById("tech").value;
+  let problem=document.getElementById("problem").value;
+  let team=document.getElementById("team").value;
+
+  // LOGIC ENGINE
+  if(subject==="computer" || interest==="coding") score["Software Engineer"]+=5;
+  if(skill==="logic") score["Software Engineer"]+=3;
+  if(tech==="yes") score["Software Engineer"]+=3;
+  if(activity==="coding") score["Software Engineer"]+=4;
+  if(subjectType==="practical") score["Software Engineer"]+=2;
+
+  if(subject==="law" || activity==="arguing") score["Lawyer"]+=5;
+  if(skill==="communication") score["Lawyer"]+=3;
+  if(work==="court") score["Lawyer"]+=4;
+
+  if(subject==="science") score["Scientist"]+=4;
+  if(problem==="step") score["Scientist"]+=3;
+  if(subjectType==="theory") score["Scientist"]+=2;
+
+  if(subject==="math") score["Business Manager"]+=2;
+  if(motivation==="power") score["Business Manager"]+=4;
+  if(team==="team") score["Business Manager"]+=3;
+
+  if(subject==="history") score["Historian"]+=5;
+  if(subjectType==="theory") score["Historian"]+=2;
+
+  if(subject==="geography") score["Geographer"]+=5;
+
+  if(subject==="art") score["Graphic Designer"]+=3;
+  if(skill==="creativity") score["Graphic Designer"]+=4;
+  if(interest==="design") score["Graphic Designer"]+=4;
+  if(subjectType==="practical") score["Graphic Designer"]+=2;
+
+  if(interest==="helping") score["Doctor"]+=5;
+  if(work==="lab") score["Doctor"]+=3;
+
+  if(subject==="english" || activity==="writing") score["Teacher"]+=4;
+  if(skill==="communication") score["Teacher"]+=3;
+
+  if(subject==="cooking" || activity==="baking") score["Chef"]+=5;
+  if(skill==="taste") score["Chef"]+=4;
+  if(work==="kitchen") score["Chef"]+=4;
+  if(problem==="fast") score["Chef"]+=2;
+
+  if(interest==="social" || activity==="videos") score["Digital Influencer"]+=5;
+  if(motivation==="fame") score["Digital Influencer"]+=4;
+  if(skill==="communication") score["Digital Influencer"]+=3;
+  if(work==="remote") score["Digital Influencer"]+=3;
+
+  if(activity==="dancing") score["Professional Dancer"]+=5;
+  if(skill==="physical") score["Professional Dancer"]+=4;
+  if(work==="stage") score["Professional Dancer"]+=3;
+
+  if(subject==="music" || activity==="singing") score["Singer / Musician"]+=5;
+  if(motivation==="fame") score["Singer / Musician"]+=3;
+  if(work==="stage") score["Singer / Musician"]+=3;
+  if(motivation==="expression") score["Singer / Musician"]+=2;
+
+  if(subject==="art" && activity==="drawing") score["Fine Artist"]+=5;
+  if(motivation==="expression") score["Fine Artist"]+=4;
+  if(work==="creative") score["Fine Artist"]+=3;
+
+  let data={
+    "Software Engineer":{img:"https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=1200", desc:"Build awesome apps, video games, and robot intelligences! 💻"},
+    "Lawyer":{img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=1200", desc:"Help fight for justice, defend rules, and save the day in court! ⚖️"},
+    "Doctor":{img:"https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200", desc:"Be a real life hero! Help patients heal and save lives! 🏥"},
+    "Teacher":{img:"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200", desc:"Share amazing knowledge and shape the leaders of tomorrow! 📚"},
+    "Geographer":{img:"https://images.unsplash.com/photo-1521295121783-8a321d551ad2?w=1200", desc:"Explore the wide world, read maps, and save mother nature! 🌍"},
+    "Historian":{img:"https://images.unsplash.com/photo-1461360370896-922624d12aa1?w=1200", desc:"Solve ancient mysteries and unravel human history! 🏛️"},
+    "Graphic Designer":{img:"https://images.unsplash.com/photo-1626785774573-4b799315345d?w=1200", desc:"Create cool logos, video game artwork, and animations! 🎨"},
+    "Business Manager":{img:"https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200", desc:"Be the captain of a huge corporate team and build your empire! 📊"},
+    "Scientist":{img:"https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=1200", desc:"Run awesome lab experiments and make new scientific discoveries! 🔬"},
+    "Chef":{img:"https://images.unsplash.com/photo-1577106263724-2c8e03bfe9cf?w=1200", desc:"Cook magic meals, design menus, and rule the food kingdom! 🍳"},
+    "Digital Influencer":{img:"https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=1200", desc:"Make ultra-fun streaming content and build a massive online family! 🤳"},
+    "Professional Dancer":{img:"https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=1200", desc:"Tell magical stories using body movement, beats, and dance routines! 🩰"},
+    "Singer / Musician":{img:"https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1200", desc:"Write rockstar melodies, record top songs, and perform on stadium stages! 🎤"},
+    "Fine Artist":{img:"https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=1200", desc:"Paint beautiful paintings and carve spectacular museum models! 🖌️"}
+  };
+
+  let sorted=Object.entries(score).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  let max=sorted[0][1];
+
+  let html="<h2 style='text-align:center; margin-top:30px;'>🏆 Your Super Star Career Matches! 🎉</h2>";
+
+  sorted.forEach((item, index)=>{
+    let percent = max > 0 ? Math.round((item[1]/max)*100) : 0;
+    html+=`
+      <div class="card" style="animation-delay: ${index * 0.2}s">
+        <img src="${data[item[0]].img}">
+        <div class="card-content">
+          <h2>${item[0]}</h2>
+          <p class="match">✨ ${percent}% Match! ✨</p>
+          <p>${data[item[0]].desc}</p>
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("result").innerHTML=html;
+  document.getElementById("result").scrollIntoView({ behavior: 'smooth' });
+}
+
+// Reset state values, reveal Thank You page, and countdown 10 seconds before redirecting
+function clearAll(){
+  window.speechSynthesis.cancel();
+  
+  // Reset all selection form values
+  document.querySelectorAll("select").forEach(s=>s.selectedIndex=0);
+  document.getElementById("result").innerHTML="";
+  document.getElementById("progressBar").style.width = "0%";
+  document.querySelectorAll(".question").forEach(q=>q.classList.remove("answered"));
+  
+  // Re-enable original home button text state
+  document.getElementById("startSpeechBtn").disabled = false;
+  document.getElementById("startSpeechBtn").innerText = "Wake Up Robot! 🤖🔊";
+  document.getElementById("bubbleTitle").innerText = "Tap below to wake up your AI Guide! 👇";
+  document.getElementById("speechText").innerText = '"Click the big green button to hear your special welcome message!"';
+
+  // Swap to the Thank You screen layout
+  document.getElementById("surveyScreen").classList.remove("active");
+  document.getElementById("thanksScreen").classList.add("active");
+  
+  // Begin the explicit 10-second tick countdown
+  let count = 10;
+  document.getElementById("countdownTimer").innerText = count;
+  
+  let counterInterval = setInterval(() => {
+    count--;
+    document.getElementById("countdownTimer").innerText = count;
+    
+    if (count <= 0) {
+      clearInterval(counterInterval);
+      // Route cleanly back to welcome interface panel 1
+      document.getElementById("thanksScreen").classList.remove("active");
+      document.getElementById("welcomeScreen").classList.add("active");
+    }
+  }, 1000);
+}
+
+// Global hook to cleanly load external voice assets in Chrome/Safari systems
+if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+  speechSynthesis.onvoiceschanged = () => {};
+}
+</script>
+
+</body>
+</html>
